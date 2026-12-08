@@ -189,6 +189,9 @@ See [the endpoint map](references/scorecards.md#endpoint-map) for the v1 editing
 | Sending duration or ScreenRecording on chat | Omit min/max duration and ScreenRecording categories. |
 | Mismatching interactionType and agents | Match voice 0 or chat 1 on both agents. |
 | Cleaning up after a failed v2 create with 400 | Nothing was saved; correct and confirm a new request. |
+| Writing a long criterion (reference answers, lists of objections or script lines) | Keep each criterion to one short sentence naming the behavior. The script itself belongs in the scenario, not the criterion. |
+| Confirming a category or criterion delete by listing again | Deletes are soft and the list endpoints keep returning deleted items. Confirm a specific delete in the Itero web app. |
+| Listing a template's categories with one `GET /scorecard-category?scorecardTemplateId=N` | That call returns only qualitative (type 0) categories unless `type=1` is passed. List type 0 and type 1 separately (observed live 2026-11-05). |
 
 ### Error quick reference
 
@@ -202,4 +205,5 @@ See [the endpoint map](references/scorecards.md#endpoint-map) for the v1 editing
 | `400 CallDurationNotAllowedForChat` | Remove min/max duration from chat scorecards. |
 | `400 ScreenRecordingNotAllowedForChat` | Remove ScreenRecording categories from chat scorecards. |
 | `400` for a partial rubric set | Omit qualitative rubrics or supply all five scales 0–4 exactly once. |
+| `429` | The gateway's rate limit (about 50 writes in a burst). Wait the body's `retryAfterSeconds` (60 when observed), then resend the same request. |
 | `500` or ambiguous transport error | Stop; preserve the response without secrets and verify whether a draft exists before another create. |

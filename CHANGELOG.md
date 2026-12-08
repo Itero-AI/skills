@@ -9,6 +9,7 @@ The skills now work on top of the Itero connector.
 - `scenarios`, `personas`, `scorecards`: each now ships `references/writing-guide.md`, a copy of the writing guide the connector serves, so both routes give the same guidance. This restores the scorecard-writing rules and the mock customer record rules.
 - `learning-paths`: added the recipe "turn a playbook into a certification", which runs across personas, a scorecard, scenarios and a learning path, with a stop before each publish and before assigning.
 - `conversations`: evaluation-by-ID reads and deletes now use the gateway. The practice-host exception is gone; a gateway read was verified on 2026-12-08.
+- `scorecards` (API route): documented soft deletes that stay listed, the category list returning one category kind per request, the gateway's write rate limit, and keeping each criterion to one short sentence.
 - `upload-users`: with the connector, a CSV is added through the connector's preview and confirmation, with no script and no key. The bundled script stays for the API route.
 - The two billing operations in `usage` (`current-usage` and `get-usage-history`) still use the tenant host on the API route, because the gateway does not route them yet.
 - README and INSTALL rewritten around signing in.
