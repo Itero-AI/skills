@@ -26,7 +26,6 @@ NOTES_DIR = ROOT / "notes"
 FACTS_PATH = ROOT / "tools" / "facts.json"
 
 GATEWAY_HOST = "https://iterogatewayapi.azurewebsites.net"
-PRACTICE_HOST = "https://iteropracticeapi.azurewebsites.net"
 TENANT_HOST = "https://iterotenantapi.azurewebsites.net"
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 METHOD_ORDER = {method: index for index, method in enumerate(HTTP_METHODS)}
@@ -256,7 +255,6 @@ SAFE_OUTPUT_FILES = {
 
 HOST_LABELS = {
     GATEWAY_HOST: "Gateway",
-    PRACTICE_HOST: "Practice host",
     TENANT_HOST: "Tenant host",
 }
 
@@ -1179,21 +1177,12 @@ def parameter_sample(
 
 
 def operation_host(operation: Operation) -> str:
-    """Route only the billing allowlist to tenant, retaining the evaluation exception."""
+    """Route only the billing allowlist to tenant; the gateway serves everything else."""
     if (operation.method, operation.path) in {
         ("get", "/api/public/v1/usage/current-usage"),
         ("post", "/api/public/v1/usage/get-usage-history"),
     }:
         return TENANT_HOST
-    if (
-        operation.path == "/api/public/v1/evaluation/{evaluationId}"
-        and operation.method
-        in {
-            "get",
-            "delete",
-        }
-    ):
-        return PRACTICE_HOST
     return GATEWAY_HOST
 
 
