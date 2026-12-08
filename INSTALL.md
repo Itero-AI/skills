@@ -1,6 +1,8 @@
 # Manually Installing the Itero Skills — Step by Step
 
-> **Most people don't need this guide.** The README offers an [automatic paste-a-prompt path](README.md#automatic--paste-a-prompt-into-your-agent) and a [developer shell path](README.md#developer--shell-commands). This guide preserves the third option: installing the folders yourself without terminal experience.
+> **Using Claude Code? You don't need this guide.** Follow [Install in Claude Code](README.md#install-in-claude-code): two lines, then sign in to Itero. That install adds the skills and the Itero connector together, with no API key.
+>
+> **Most other people don't need this guide either.** The README offers an [automatic paste-a-prompt path](README.md#automatic--paste-a-prompt-into-your-agent) and a [developer shell path](README.md#developer--bash-shell-commands). This guide preserves the third option: installing the folders yourself without terminal experience.
 
 This guide walks you through installing the nine Itero skills into your AI assistant by hand. The platform skills connect to the unified gateway at `https://iterogatewayapi.azurewebsites.net`. It's written for people who have never opened a terminal and have no idea what a "hidden folder" is. If that's you, you're in the right place.
 
@@ -168,7 +170,9 @@ You can close Window A.
 
 ## Step 4 — Save your Itero API key
 
-The seven Itero platform skills need your Itero API key to talk to your account. The two document-preparation skills do not. You'll put the key in a small text file called `.env` inside the project folder you'll use the AI assistant from.
+**Skip this step if your assistant is connected to Itero through the Itero connector.** With the connector you sign in to Itero and no key is needed.
+
+Without the connector, the eight Itero platform skills need your Itero API key to talk to your account. The two document-preparation skills do not. You'll put the key in a small text file called `.env` inside the project folder you'll use the AI assistant from.
 
 ### Get the key
 
@@ -344,13 +348,14 @@ We'll get back to you the same business day.
 
 ---
 
-## Advanced: install via plugin marketplace (Claude Code only)
+## Claude Code: install the plugin instead
 
-If you're comfortable typing slash commands inside your AI assistant, Claude Code has a one-step install path that skips Steps 1–3 above:
+Claude Code has a shorter path that replaces Steps 1–4 above and adds the Itero connector along with the skills:
 
 1. Open Claude Code.
 2. In the chat, type: `/plugin marketplace add Itero-AI/skills` and press Enter.
 3. Then type: `/plugin install itero@itero-plugins` and press Enter.
-4. Continue with **Step 4** (the API key), and use **Step 5** only if you need one of the three scripted skills. The plugin install handles the rest.
+4. Type `/mcp`, choose **itero**, and sign in to Itero in the browser window that opens. You do not need an API key.
+5. Use **Step 5** only if you need one of the two document-preparation skills.
 
 This path doesn't yet exist for Cursor, Codex, or Antigravity — those still use the manual download in Steps 1–3.

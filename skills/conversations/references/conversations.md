@@ -41,9 +41,9 @@ Apply the same rule to every list operation: filter on the server when possible,
 `pageNumber` on `POST /api/public/v1/call/get-calls` is 0-indexed. The specification now agrees. Pages 0, 1, and 2 returned disjoint results in live verification; starting at `pageNumber: 1` silently skips the newest page. Use `pageNumber: 0` for the first page and read `totalCount` to plan later pages. Omitting the defaults returned page 0 and size 10 (verified 2026-09-29).
 
 <!-- fact:evaluation-host-exception -->
-### Use the practice host for two evaluation operations
+### Read and delete evaluations through the gateway
 
-`GET /api/public/v1/evaluation/{id}` and `DELETE /api/public/v1/evaluation/{id}` hang for about 90 seconds and then return `503` through the gateway, even for a nonexistent ID. Call only those two operations on `https://iteropracticeapi.azurewebsites.net`; they completed in under 0.5 seconds during live verification. Keep every other public operation on the gateway.
+`GET /api/public/v1/evaluation/{id}` and `DELETE /api/public/v1/evaluation/{id}` run on the gateway like every other conversation operation. Until late 2026 the gateway returned `503` for these two and they had to be called on the practice host; a gateway `GET` answered in under a second on 2026-12-08. If you have a script that still calls the practice host for them, point it at the gateway.
 
 <!-- fact:tags-autocreate -->
 ### Check new tag names before writing
@@ -94,8 +94,8 @@ Starting an evaluation returns no identifier — poll the call record until the 
 | `GET` | `/api/public/v1/call/get-call` | Gateway | `200` |
 | `POST` | `/api/public/v1/call/get-calls` | Gateway | `200` |
 | `GET` | `/api/public/v1/call/scorecard-templates` | Gateway | `200` |
-| `GET` | `/api/public/v1/evaluation/{evaluationId}` | Practice host | `200` |
-| `DELETE` | `/api/public/v1/evaluation/{evaluationId}` | Practice host | `204` |
+| `GET` | `/api/public/v1/evaluation/{evaluationId}` | Gateway | `200` |
+| `DELETE` | `/api/public/v1/evaluation/{evaluationId}` | Gateway | `204` |
 
 ## Operations
 
@@ -530,7 +530,7 @@ Replace the example identifier or query value, then run this read request.
 curl --fail-with-body --silent --show-error \
   --request GET \
   --header "X-API-Key: $ITERO_API_KEY" \
-  "https://iteropracticeapi.azurewebsites.net/api/public/v1/evaluation/123"
+  "https://iterogatewayapi.azurewebsites.net/api/public/v1/evaluation/123"
 ```
 
 #### Success response schema
@@ -585,7 +585,7 @@ Show this exact payload to the user and wait for explicit confirmation before ru
 curl --fail-with-body --silent --show-error \
   --request DELETE \
   --header "X-API-Key: $ITERO_API_KEY" \
-  "https://iteropracticeapi.azurewebsites.net/api/public/v1/evaluation/123"
+  "https://iterogatewayapi.azurewebsites.net/api/public/v1/evaluation/123"
 ```
 
 #### Success response schema

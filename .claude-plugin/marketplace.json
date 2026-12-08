@@ -5,14 +5,14 @@
     "email": "support@iteroapp.ai"
   },
   "metadata": {
-    "description": "Official Itero plugin for Claude Code — manage scenarios, scorecards, personas, users, learning paths, conversations, and plan usage, including transcripts and evaluations, plus document-prep utilities.",
-    "version": "2.3.0"
+    "description": "Official Itero plugin: the Itero skills and the Itero connector in one install, plus document-prep utilities.",
+    "version": "3.0.0"
   },
   "plugins": [
     {
       "name": "itero",
       "source": "./",
-      "description": "Manage Itero scenarios, scorecards, personas, users, learning paths, conversations, and plan usage from Claude Code, including transcripts and evaluation results, plus document preparation for RAG and vector stores.",
+      "description": "Work with Itero from your AI assistant: build practice scenarios, personas and scorecards, create and assign learning paths, review and score conversations, manage people and groups, and check plan usage. One install adds the Itero skills and the Itero connector; you connect by signing in to Itero. Also includes document preparation for RAG and vector stores.",
       "author": {
         "name": "Itero",
         "email": "support@iteroapp.ai"

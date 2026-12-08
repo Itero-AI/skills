@@ -1,15 +1,21 @@
 # Itero Skills
 
-Manage your [Itero](https://iteroapp.ai) sales-practice platform from chat. Install these skills in Claude Code, Cursor, OpenAI Codex, or Google Antigravity, and your AI assistant can build practice scenarios and personas, design and publish scorecards, manage users and learning paths, and — new in v2 — search real conversations, read transcripts, and explain evaluation results criterion by criterion.
+Work with your [Itero](https://iteroapp.ai) account from your AI assistant. Ask it to build practice scenarios and personas, write and publish scorecards, turn a playbook into a certification, assign learning paths, review and score conversations, manage people and groups, or check how much of your plan is left.
 
-Seven skills talk to the Itero public API; two document-preparation skills run entirely on your computer (no API key needed) and prepare files for RAG and vector-store ingestion. MIT-licensed.
+This repository holds two things that work together:
+
+- **The Itero connector** gives your assistant the tools to read and change your Itero account. You connect it by signing in to Itero. There is no API key to create or paste.
+- **The Itero skills** give your assistant the know-how: how to write a scenario that works in practice, how to build a scorecard from your playbook, and the steps for longer jobs.
+
+In Claude Code, one install adds both. MIT-licensed.
 
 ## Contents
 
 - [Skills](#skills)
-- [Install](#install)
-- [API key](#api-key)
-- [Upgrade from v1](#upgrade-from-v1)
+- [Install in Claude Code](#install-in-claude-code)
+- [Install in other assistants](#install-in-other-assistants)
+- [Scripts and your own systems](#scripts-and-your-own-systems)
+- [Upgrade from an earlier version](#upgrade-from-an-earlier-version)
 - [Sanity check](#sanity-check)
 - [Plugin manifests](#plugin-manifests)
 
@@ -17,26 +23,46 @@ Seven skills talk to the Itero public API; two document-preparation skills run e
 
 | Skill | What it does |
 |---|---|
-| `personas` | Create and manage Enterprise/B2B and Consumer/B2C personas. |
-| `scenarios` | Create and manage practice scenarios from playbooks, transcripts, or descriptions. |
-| `scorecards` | Build, inspect, and publish evaluation scorecards. |
-| `learning-paths` | Inspect learning paths and certifications, then assign or reassign them. |
-| `manage-users` | List, create, update, activate, deactivate, and delete individual users. |
-| `upload-users` | Validate and bulk-import a CSV of users. |
-| `conversations` | Search calls, read transcripts and evaluation results, tag calls, and start evaluations. |
-| `usage` | Read plan usage, remaining limits, billing history, and practice and evaluation activity reports. |
-| `doc-optimizer` | Turn one PDF, DOCX, or TXT file into chunk-independent Markdown for RAG. |
+| `personas` | Create and manage the buyer types your scenarios are built on. |
+| `scenarios` | Write practice scenarios from playbooks, transcripts or descriptions, and publish them. |
+| `scorecards` | Build, review and publish scorecards. |
+| `learning-paths` | Create learning paths and certifications, assign them, and see who has finished. |
+| `manage-users` | Add, change, deactivate and delete people, and manage groups. |
+| `upload-users` | Add a list of people from a CSV. |
+| `conversations` | Find conversations, read transcripts, explain scores, score, tag, and add conversations from outside Itero. |
+| `usage` | See plan usage, what is left, past invoices, and practice and scoring activity. |
+| `doc-optimizer` | Turn one PDF, DOCX or TXT file into chunk-independent Markdown for RAG. |
 | `doc-consolidator` | Collapse related documents into fewer topic-grouped Markdown files for RAG. |
 
-Before any API write, the Itero platform skills show the exact request and wait for explicit confirmation. The document-preparation skills also confirm before merging files or removing temporary work.
+Each Itero skill uses the connector's tools when the connector is connected. Before anything is changed for more than one item, deleted, or emailed to your team, your assistant shows you a preview and waits for your answer. The two document skills run on your computer and do not touch your Itero account.
 
-## Install
+## Install in Claude Code
 
-Choose any of these three paths. If you already installed v1, delete the old folders first — see [Upgrade from v1](#upgrade-from-v1).
+You need to be an Owner of your Itero account.
+
+1. Open Claude Code and type these two lines, pressing Enter after each:
+
+   ```text
+   /plugin marketplace add Itero-AI/skills
+   /plugin install itero@itero-plugins
+   ```
+
+2. Type `/mcp`, choose **itero**, and sign in to Itero in the browser window that opens.
+3. Ask: *list my scorecards*.
+
+That is the whole install. The plugin adds the ten skills and the Itero connector together, and it keeps both up to date. You never create or paste an API key.
+
+Using Claude on the web or in the desktop app? Add Itero under **Settings → Connectors → Add custom connector**, using the connector address in [`mcp.json`](mcp.json), and sign in to Itero when asked.
+
+## Install in other assistants
+
+Cursor, OpenAI Codex and Google Antigravity can use the skills today. Where your assistant supports connectors that sign in through the browser, add the Itero connector with the address in [`mcp.json`](mcp.json) and sign in to Itero; the skills then use it. Otherwise the skills use an Itero API key, described in [Scripts and your own systems](#scripts-and-your-own-systems).
+
+Choose one of the three ways below to copy the skills. If you already installed an earlier version, delete the old folders first; see [Upgrade from an earlier version](#upgrade-from-an-earlier-version).
 
 ### Automatic — paste a prompt into your agent
 
-Copy the block below into your AI assistant. Your API key never enters chat.
+Copy the block below into your AI assistant.
 
 ````text
 Please install the Itero skills for me. Follow these steps in order and ask me before anything needs my input:
@@ -48,7 +74,7 @@ Please install the Itero skills for me. Follow these steps in order and ask me b
    - Cursor or Codex: `~/.agents/skills/` on Mac or `%USERPROFILE%\.agents\skills\` on Windows
    - Antigravity: `~/.gemini/antigravity/skills/` on Mac or `%USERPROFILE%\.gemini\antigravity\skills\` on Windows
 4. Check `uv --version` only if I plan to use `upload-users`, `doc-optimizer`, or `doc-consolidator`. If uv is missing, help me install it from https://docs.astral.sh/uv/getting-started/installation/ and verify the installation.
-5. If it does not already exist, create `.env` in my current working directory with this line, leaving the value blank. Never ask me to paste the key into chat:
+5. Ask me whether I will connect Itero by signing in through the Itero connector. If yes, skip this step. If no, and `.env` does not already exist in my current working directory, create it with this line, leaving the value blank. Never ask me to paste the key into chat:
 
    ```text
    ITERO_API_KEY=
@@ -79,25 +105,27 @@ Use `~/.claude/skills`, `~/.agents/skills`, or `~/.gemini/antigravity/skills` as
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) only if you use `upload-users`, `doc-optimizer`, or `doc-consolidator`. Their scripts declare dependencies inline and uv resolves them on first run.
 
-Claude Code can alternatively install the plugin with `/plugin marketplace add Itero-AI/skills` followed by `/plugin install itero@itero-plugins`.
+## Scripts and your own systems
 
-## API key
+The Itero public API stays available for scripts, for your own systems, and for assistants that cannot use the connector. Each skill's `references/` folder documents it, and every skill falls back to it when the connector is not connected.
 
-Get a key from **Settings → API Keys** in [Itero](https://app.iteroapp.ai), then save it as `ITERO_API_KEY` in the `.env` file for the project where you use your agent. The skills send it to the unified gateway in the `X-API-Key` header and never print it.
+This route needs an API key. Get one from **Settings → API Keys** in [Itero](https://app.iteroapp.ai), then save it as `ITERO_API_KEY` in the `.env` file for the project where you use your agent. The skills send it in the `X-API-Key` header and never print it. If you use the connector, skip this section.
 
 Role note: Manager keys can use most platform workflows; user create, update, and delete operations have been observed to require an Owner key.
 
 The `doc-optimizer` and `doc-consolidator` skills do not use an Itero API key.
 
-## Upgrade from v1
+## Upgrade from an earlier version
 
-Delete your old Itero skill folders, then install v2 fresh. The folders contain nothing of yours — they are copies of this repo — so there is nothing to back up. Your `.env` file with the API key is separate and stays put.
+If you installed through the Claude Code plugin, run `/plugin update itero@itero-plugins`, then `/mcp` to sign in to Itero. Nothing else is needed.
+
+If you copied folders by hand, delete your old Itero skill folders, then install fresh. The folders contain nothing of yours — they are copies of this repo — so there is nothing to back up. Your `.env` file with the API key is separate and stays put.
 
 Delete these folders from your skills directory (`~/.claude/skills/`, `~/.agents/skills/`, or `~/.gemini/antigravity/skills/`):
 
 `personas`, `scenarios`, `scorecards`, `learning-paths`, `manage-users`, `upload-users`, `conversations`, `usage`, `doc-optimizer`, `doc-consolidator`
 
-Then follow [Install](#install). Do not copy v2 over v1 without deleting first — a folder merge leaves old v1 scripts behind.
+Then follow [Install](#install). Do not copy the new folders over the old ones without deleting first; a folder merge leaves old scripts behind.
 
 ## Sanity check
 
@@ -109,9 +137,10 @@ If you see your scorecards, or a message saying there are none yet, installation
 
 ## Plugin manifests
 
-Claude Code can install this repository as a plugin today. Cursor and Codex manifests are included for their plugin systems; manual installation works everywhere.
+Claude Code installs this repository as a plugin that carries the skills and the connector. Cursor and Codex manifests are included for their plugin systems; manual installation of the skills works everywhere.
 
-- Claude Code uses `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json`.
+- Claude Code uses `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json`. The plugin manifest points at `mcp.json` for the connector.
+- `mcp.json` at the repository root is the one place the connector's address is written.
 - Cursor uses `.cursor-plugin/marketplace.json` and `.cursor-plugin/plugin.json`.
 - OpenAI Codex uses `.codex-plugin/plugin.json`.
 - Google Antigravity uses the manual or developer path.

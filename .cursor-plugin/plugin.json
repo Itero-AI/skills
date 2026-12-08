@@ -1,8 +1,8 @@
 {
   "name": "itero",
   "displayName": "Itero",
-  "description": "Manage Itero scenarios, scorecards, personas, users, learning paths, conversations, and plan usage from Cursor, including transcripts and evaluation results, plus document preparation for RAG and vector stores.",
-  "version": "2.3.0",
+  "description": "Work with Itero from your AI assistant: build practice scenarios, personas and scorecards, create and assign learning paths, review and score conversations, manage people and groups, and check plan usage. One install adds the Itero skills and the Itero connector; you connect by signing in to Itero. Also includes document preparation for RAG and vector stores.",
+  "version": "3.0.0",
   "author": {
     "name": "Itero",
     "url": "https://iteroapp.ai"
